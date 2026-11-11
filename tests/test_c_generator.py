@@ -77,8 +77,8 @@ class CGeneratorTests(unittest.TestCase):
                     {"nome": "texto", "tipo": "string"},
                 ]},
                 [{"entradas": ["CodeLab"], "retorno_esperado": "CodeLab"}],
-                "const char *ecoTexto(const char *texto) { return texto; }",
-                "const char * ecoTexto(const char * texto);",
+                "const char *ecoTexto(char texto[]) { return texto; }",
+                "const char * ecoTexto(char texto[]);",
                 "strcmp(got, expected) == 0",
             ),
         )
