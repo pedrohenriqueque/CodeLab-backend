@@ -55,7 +55,9 @@ class DashboardTests(unittest.IsolatedAsyncioTestCase):
         teacher_result = self.project(self.teacher)
         self.assertEqual(teacher_result.recentes[0].status, 'ERRO_COMPILACAO')
         self.assertEqual(teacher_result.recentes[0].nota, Decimal('0'))
-        self.assertEqual(self.project(self.student).recentes[0].status, 'ENVIO_REGISTRADO')
+        student_open = self.project(self.student)
+        self.assertEqual(student_open.recentes[0].status, 'ERRO_COMPILACAO')
+        self.assertIsNone(student_open.recentes[0].nota)
         self.activity.fim_em = self.now - timedelta(seconds=1)
         self.assertEqual(self.project(self.student).recentes[0].nota, Decimal('0'))
 

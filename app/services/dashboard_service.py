@@ -11,7 +11,7 @@ from ..models.usuario import PerfilUsuario
 from ..repositories.class_repository import ClassRepository
 from ..repositories.activity_repository import ActivityRepository
 from ..repositories.enrollment_repository import EnrollmentRepository
-from .submission_service import resultado_liberado
+from .submission_service import public_attempt_status, resultado_liberado
 
 
 def projetar_dashboard(turma, atividades, funcoes, tentativas, alunos, usuario, agora):
@@ -48,7 +48,7 @@ def projetar_dashboard(turma, atividades, funcoes, tentativas, alunos, usuario, 
                              atividade_titulo=atividade.titulo, funcao_uuid=funcao.uuid,
                              funcao_nome=funcao.nome, aluno_nome=nomes.get(tentativa.aluno_uuid) if professor else None,
                              recebida_em=tentativa.recebida_em,
-                             status=tentativa.status if liberar else 'ENVIO_REGISTRADO',
+                             status=public_attempt_status(tentativa.status, liberar_resultado=liberar),
                              nota=tentativa.nota if liberar and tentativa.status in {'AVALIADA', 'ERRO_COMPILACAO'} else None,
                              nota_maxima=funcao.nota_maxima if liberar else None))
     return dict(turma_uuid=turma.uuid, turma_nome=turma.nome,

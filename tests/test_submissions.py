@@ -236,7 +236,7 @@ class SubmissionServiceTests(unittest.TestCase):
         self.assertEqual(response["status"], "ENVIO_REGISTRADO")
         best_score.assert_not_awaited()
 
-    def test_open_proof_does_not_reveal_compilation_error(self):
+    def test_open_proof_reveals_compilation_error_without_grade_or_cases(self):
         tentativa = SimpleNamespace(
             uuid=uuid4(), funcao_atividade_uuid=self.function.uuid, aluno_uuid=self.student.uuid,
             recebida_em=datetime.now(timezone.utc), avaliada_em=datetime.now(timezone.utc),
@@ -245,8 +245,10 @@ class SubmissionServiceTests(unittest.TestCase):
         response = asyncio.run(resposta_tentativa(
             tentativa, self.db, self.function.nota_maxima, liberar_resultado=False,
         ))
-        self.assertEqual(response["status"], "ENVIO_REGISTRADO")
+        self.assertEqual(response["status"], "ERRO_COMPILACAO")
         self.assertIsNone(response["nota"])
+        self.assertIsNone(response["total_casos"])
+        self.assertIsNone(response["casos_aprovados"])
 
     def test_proof_results_are_released_after_deadline(self):
         self.activity.tipo = "PROVA"
@@ -430,7 +432,7 @@ class SubmissionHistoryTests(unittest.TestCase):
             ))
             result = asyncio.run(consultar_tentativa(self.attempt.uuid, self.student, self.db))
 
-        self.assertEqual(result["status"], "ENVIO_REGISTRADO")
+        self.assertEqual(result["status"], "ERRO_COMPILACAO")
         self.assertNotIn("nota", result)
 
     def test_teacher_history_fetches_student_identity_once_for_list(self):

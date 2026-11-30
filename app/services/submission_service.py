@@ -20,6 +20,13 @@ from .evaluation_service import CapturedReturn, CodeExecutor, EvaluationService
 from .gerador_service import UnsupportedCSignatureError
 
 
+def public_attempt_status(status: str, *, liberar_resultado: bool) -> str:
+    """Mantém ERRO_COMPILACAO e FALHA_TECNICA visíveis mesmo durante prova aberta."""
+    if liberar_resultado or status in {"ERRO_COMPILACAO", "FALHA_TECNICA"}:
+        return status
+    return "ENVIO_REGISTRADO"
+
+
 async def criar_tentativa(
     dados: CriarTentativaRequest,
     aluno: Usuario,
@@ -186,7 +193,7 @@ async def resposta_tentativa(
         "funcao_atividade_uuid": tentativa.funcao_atividade_uuid,
         "recebida_em": tentativa.recebida_em,
         "avaliada_em": tentativa.avaliada_em,
-        "status": tentativa.status if liberar_resultado else "ENVIO_REGISTRADO",
+        "status": public_attempt_status(tentativa.status, liberar_resultado=liberar_resultado),
         "total_casos": tentativa.total_casos if liberar_resultado else None,
         "casos_aprovados": tentativa.casos_aprovados if liberar_resultado else None,
         "falha_tecnica": tentativa.status == "FALHA_TECNICA",
@@ -260,7 +267,7 @@ def resumir_tentativa(tentativa, funcao, atividade, *, professor: bool) -> dict[
         "funcao_nome": funcao.nome,
         "recebida_em": tentativa.recebida_em,
         "avaliada_em": getattr(tentativa, "avaliada_em", None),
-        "status": tentativa.status if liberar else "ENVIO_REGISTRADO",
+        "status": public_attempt_status(tentativa.status, liberar_resultado=liberar),
         "falha_tecnica": tentativa.status == "FALHA_TECNICA",
     }
     if liberar:
