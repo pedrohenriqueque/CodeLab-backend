@@ -1,8 +1,8 @@
 """Captura do return sem executar código submetido ou acessar Judge0 real."""
 import unittest
 
-from backend_v2.app.services.evaluation_service import EvaluationService
-from backend_v2.app.services.gerador_service import MAX_CAPTURED_STRING_BYTES, gerar_programa_teste
+from app.services.evaluation_service import EvaluationService
+from app.services.gerador_service import MAX_CAPTURED_STRING_BYTES, gerar_programa_teste
 
 
 class FakeExecutor:

@@ -7,13 +7,13 @@ import sys
 
 from pydantic import ValidationError
 
-from .app.config.database import dispose_db_engine, make_engine, make_session_factory
-from .app.config.settings import Settings, get_settings
-from .app.core.exceptions import CodelabException
-from .app.models.usuario import PerfilUsuario
-from .app.repositories.user_repository import UserRepository
-from .app.schemas.usuario import CriarProfessorRequest
-from .app.services.user_service import criar_usuario
+from app.config.database import dispose_db_engine, make_engine, make_session_factory
+from app.config.settings import Settings, get_settings
+from app.core.exceptions import CodelabException
+from app.models.usuario import PerfilUsuario
+from app.repositories.user_repository import UserRepository
+from app.schemas.usuario import CriarProfessorRequest
+from app.services.user_service import criar_usuario
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:

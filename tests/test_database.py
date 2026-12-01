@@ -12,11 +12,11 @@ from alembic import command
 from alembic.script import ScriptDirectory
 from fastapi.testclient import TestClient
 
-from backend_v2 import manage_db
-from backend_v2.app.config import database
-from backend_v2.app.config.settings import Settings
-from backend_v2.app.main import create_app
-from backend_v2.app.models.base import Base
+import manage_db
+from app.config import database
+from app.config.settings import Settings
+from app.main import create_app
+from app.models.base import Base
 
 
 TEST_DATABASE_URL = "postgresql+asyncpg://fixture:secret@localhost/codelab_v2_test"

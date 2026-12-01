@@ -7,7 +7,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from backend_v2.app.config.settings import BACKEND_ROOT
+from app.config.settings import BACKEND_ROOT
 
 
 class IsolationTests(unittest.TestCase):
@@ -20,22 +20,21 @@ from unittest.mock import patch
 from pydantic_settings import BaseSettings
 
 modules = (
-    'backend_v2',
-    'backend_v2.app.config.settings',
-    'backend_v2.app.config.database',
-    'backend_v2.app.models',
-    'backend_v2.manage_db',
-    'backend_v2.app.core.security',
-    'backend_v2.app.core.exceptions',
-    'backend_v2.app.integrations.judge0',
-    'backend_v2.app.services.gerador_service',
-    'backend_v2.check_config',
+    'app.config.settings',
+    'app.config.database',
+    'app.models',
+    'manage_db',
+    'app.core.security',
+    'app.core.exceptions',
+    'app.integrations.judge0',
+    'app.services.gerador_service',
+    'check_config',
 )
 with patch.object(BaseSettings, '__init__', side_effect=AssertionError('eager settings')):
     with patch('socket.socket.connect', side_effect=AssertionError('network on import')):
         for name in modules:
             importlib.import_module(name)
-assert not any(name == 'app' or name.startswith('app.') or name == 'backend'
+assert not any(name == 'backend_v2' or name.startswith('backend_v2.') or name == 'backend'
                or name.startswith('backend.') for name in sys.modules)
 """
         environment = {
@@ -45,7 +44,7 @@ assert not any(name == 'app' or name.startswith('app.') or name == 'backend'
         }
         result = subprocess.run(
             [sys.executable, "-c", script],
-            cwd=BACKEND_ROOT.parent,
+            cwd=BACKEND_ROOT,
             env=environment,
             capture_output=True,
             text=True,
@@ -54,8 +53,7 @@ assert not any(name == 'app' or name.startswith('app.') or name == 'backend'
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_v2_imports_do_not_reference_legacy_or_ambiguous_app(self):
-        paths = [BACKEND_ROOT / "check_config.py", BACKEND_ROOT / "__init__.py"]
-        paths.extend((BACKEND_ROOT / "app").rglob("*.py"))
+        paths = list((BACKEND_ROOT / "app").rglob("*.py"))
         for source in paths:
             tree = ast.parse(source.read_text(encoding="utf-8-sig"))
             for node in ast.walk(tree):
@@ -66,22 +64,22 @@ assert not any(name == 'app' or name.startswith('app.') or name == 'backend'
                     modules = [node.module or ""]
                 for module in modules:
                     with self.subTest(file=source.name, module=module):
-                        self.assertNotIn(module.split(".")[0], {"app", "backend"})
+                        self.assertNotIn(module.split(".")[0], {"app", "backend", "backend_v2"})
 
     def test_imports_resolve_inside_backend_v2(self):
         for name in (
-            "backend_v2.app.core.security",
-            "backend_v2.app.integrations.judge0",
-            "backend_v2.check_config",
+            "app.core.security",
+            "app.integrations.judge0",
+            "check_config",
         ):
             module = importlib.import_module(name)
             self.assertTrue(Path(module.__file__).resolve().is_relative_to(BACKEND_ROOT))
 
     def test_judge0_candidate_has_no_global_client(self):
-        module = importlib.import_module("backend_v2.app.integrations.judge0")
+        module = importlib.import_module("app.integrations.judge0")
         self.assertFalse(hasattr(module, "judge0_client"))
         with patch.object(module, "httpx") as httpx, patch.dict(os.environ, {}, clear=True):
-            from backend_v2.app.config.settings import Settings
+            from app.config.settings import Settings
 
             settings = Settings(
                 _env_file=None,

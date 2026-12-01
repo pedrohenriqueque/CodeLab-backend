@@ -4,8 +4,8 @@ from copy import deepcopy
 import unittest
 from unittest.mock import patch
 
-from backend_v2.app.config.settings import Settings
-from backend_v2.app.integrations.judge0 import Judge0Client, Judge0TechnicalFailure
+from app.config.settings import Settings
+from app.integrations.judge0 import Judge0Client, Judge0TechnicalFailure
 
 
 def settings() -> Settings:
@@ -57,7 +57,7 @@ class FakeAsyncClient:
 
 class Judge0ClientTests(unittest.TestCase):
     def test_sends_backend_limits_and_decodes_the_result(self):
-        with patch("backend_v2.app.integrations.judge0.httpx.AsyncClient", FakeAsyncClient):
+        with patch("app.integrations.judge0.httpx.AsyncClient", FakeAsyncClient):
             result = asyncio.run(Judge0Client(settings()).executar_codigo("int main(void) { return 0; }"))
 
         _, request = FakeAsyncClient.posted
@@ -72,7 +72,7 @@ class Judge0ClientTests(unittest.TestCase):
         )
         for language_id in (None, Judge0Client.C_LANGUAGE_ID):
             with self.subTest(language_id=language_id):
-                with patch("backend_v2.app.integrations.judge0.httpx.AsyncClient", FakeAsyncClient):
+                with patch("app.integrations.judge0.httpx.AsyncClient", FakeAsyncClient):
                     asyncio.run(Judge0Client(settings()).executar_codigo(source, language_id))
 
                 _, request = FakeAsyncClient.posted
@@ -81,7 +81,7 @@ class Judge0ClientTests(unittest.TestCase):
                 self.assertEqual(request["json"]["compiler_options"], "-lm")
 
     def test_does_not_send_c_linker_options_for_other_languages(self):
-        with patch("backend_v2.app.integrations.judge0.httpx.AsyncClient", FakeAsyncClient):
+        with patch("app.integrations.judge0.httpx.AsyncClient", FakeAsyncClient):
             asyncio.run(Judge0Client(settings()).executar_codigo("print(1)", language_id=71))
 
         _, request = FakeAsyncClient.posted
@@ -92,7 +92,7 @@ class Judge0ClientTests(unittest.TestCase):
         original = FakeAsyncClient.response
         FakeAsyncClient.response = FakeResponse(503, {"message": "unavailable"})
         try:
-            with patch("backend_v2.app.integrations.judge0.httpx.AsyncClient", FakeAsyncClient):
+            with patch("app.integrations.judge0.httpx.AsyncClient", FakeAsyncClient):
                 with self.assertRaises(Judge0TechnicalFailure):
                     asyncio.run(Judge0Client(settings()).executar_codigo("int main(void) { return 0; }"))
         finally:

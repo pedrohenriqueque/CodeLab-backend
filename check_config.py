@@ -5,7 +5,7 @@ import sys
 from pydantic import ValidationError
 from pydantic_settings import SettingsError
 
-from .app.config.settings import get_settings
+from app.config.settings import get_settings
 
 
 def main() -> int:
@@ -15,13 +15,13 @@ def main() -> int:
         # Não imprimir a exceção: valores de configuração podem conter segredos.
         print(
             "Configuração inválida. Revise as variáveis CODELAB_V2_ e "
-            "backend_v2/.env conforme backend_v2/README.md.",
+            ".env conforme README.md.",
             file=sys.stderr,
         )
         return 1
 
     print(
-        f"Configuração do backend_v2 válida ({settings.environment}). "
+        f"Configuração do CodeLab backend válida ({settings.environment}). "
         "Nenhuma conexão com banco ou Judge0 foi realizada."
     )
     return 0

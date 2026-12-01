@@ -4,10 +4,10 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 from uuid import uuid4
-from backend_v2.app.core.exceptions import CodelabException
-from backend_v2.app.models.usuario import PerfilUsuario
-from backend_v2.app.schemas.atividade import CriarAtividadeRequest
-from backend_v2.app.services.activity_service import criar_atividade
+from app.core.exceptions import CodelabException
+from app.models.usuario import PerfilUsuario
+from app.schemas.atividade import CriarAtividadeRequest
+from app.services.activity_service import criar_atividade
 
 class ActivityTests(unittest.TestCase):
  def test_only_owner_professor_creates_draft(self):

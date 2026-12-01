@@ -7,15 +7,15 @@ from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
-from backend_v2 import create_first_admin
-from backend_v2.app.config.database import get_db
-from backend_v2.app.config.settings import Settings
-from backend_v2.app.core.exceptions import CodelabException
-from backend_v2.app.dependencies.authentication import get_current_user
-from backend_v2.app.main import create_app
-from backend_v2.app.models.usuario import PerfilUsuario
-from backend_v2.app.schemas.usuario import CriarProfessorRequest
-from backend_v2.app.services.admin_service import criar_professor
+import create_first_admin
+from app.config.database import get_db
+from app.config.settings import Settings
+from app.core.exceptions import CodelabException
+from app.dependencies.authentication import get_current_user
+from app.main import create_app
+from app.models.usuario import PerfilUsuario
+from app.schemas.usuario import CriarProfessorRequest
+from app.services.admin_service import criar_professor
 
 
 DATABASE_URL = "postgresql+asyncpg://fixture:fixture_password@localhost:5432/codelab_v2"
@@ -56,7 +56,7 @@ class AdminTests(unittest.TestCase):
         )
         with (
             patch(
-                "backend_v2.app.routes.admin.criar_professor",
+                "app.routes.admin.criar_professor",
                 new_callable=AsyncMock,
                 return_value=professor,
             ) as create,

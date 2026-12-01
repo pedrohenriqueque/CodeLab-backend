@@ -8,14 +8,14 @@ from fastapi import Depends
 from fastapi.testclient import TestClient
 from jose import jwt
 
-from backend_v2.app.config.database import get_db
-from backend_v2.app.config.settings import Settings
-from backend_v2.app.core.exceptions import CodelabException
-from backend_v2.app.core.security import create_access_token
-from backend_v2.app.dependencies.authentication import get_current_user
-from backend_v2.app.main import create_app
-from backend_v2.app.models.usuario import PerfilUsuario
-from backend_v2.app.services.auth_service import autenticar_usuario
+from app.config.database import get_db
+from app.config.settings import Settings
+from app.core.exceptions import CodelabException
+from app.core.security import create_access_token
+from app.dependencies.authentication import get_current_user
+from app.main import create_app
+from app.models.usuario import PerfilUsuario
+from app.services.auth_service import autenticar_usuario
 
 
 DATABASE_URL = "postgresql+asyncpg://fixture:fixture_password@localhost:5432/codelab_v2"
@@ -33,12 +33,12 @@ class AuthenticationTests(unittest.TestCase):
         user = SimpleNamespace(uuid=uuid4(), perfil=PerfilUsuario.ALUNO)
         with (
             patch(
-                "backend_v2.app.routes.auth.autenticar_usuario",
+                "app.routes.auth.autenticar_usuario",
                 new_callable=AsyncMock,
                 return_value=user,
             ) as authenticate,
             patch(
-                "backend_v2.app.routes.auth.create_access_token",
+                "app.routes.auth.create_access_token",
                 return_value="token-de-teste",
             ),
             TestClient(self.app) as client,
@@ -56,7 +56,7 @@ class AuthenticationTests(unittest.TestCase):
         authenticate.assert_awaited_once_with("ALUNO@EXAMPLE.COM", "SenhaTeste123!", ANY)
 
     def test_authentication_normalizes_email_and_checks_password_hash(self):
-        from backend_v2.app.core.security import get_password_hash
+        from app.core.security import get_password_hash
 
         user = SimpleNamespace(
             email="aluno@example.com", senha_hash=get_password_hash("SenhaTeste123!")
@@ -72,7 +72,7 @@ class AuthenticationTests(unittest.TestCase):
     def test_login_rejects_invalid_credentials(self):
         with (
             patch(
-                "backend_v2.app.routes.auth.autenticar_usuario",
+                "app.routes.auth.autenticar_usuario",
                 new_callable=AsyncMock,
                 side_effect=CodelabException("E-mail ou senha inválidos.", 401),
             ),

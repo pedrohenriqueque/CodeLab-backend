@@ -4,10 +4,10 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 from uuid import uuid4
 
-from backend_v2.app.core.exceptions import CodelabException
-from backend_v2.app.models.usuario import PerfilUsuario
-from backend_v2.app.schemas.caso_teste import CriarCasoTesteRequest
-from backend_v2.app.services.test_case_service import criar_caso, listar_casos
+from app.core.exceptions import CodelabException
+from app.models.usuario import PerfilUsuario
+from app.schemas.caso_teste import CriarCasoTesteRequest
+from app.services.test_case_service import criar_caso, listar_casos
 
 
 class TestCaseServiceTests(unittest.TestCase):

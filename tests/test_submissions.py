@@ -6,12 +6,12 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 from uuid import uuid4
 
-from backend_v2.app.core.exceptions import CodelabException, NotFoundError
-from backend_v2.app.integrations.judge0 import Judge0TechnicalFailure
-from backend_v2.app.models.usuario import PerfilUsuario
-from backend_v2.app.schemas.tentativa import CriarTentativaRequest, TentativaHistoricoResponse
-from backend_v2.app.services.submission_service import calcular_nota, consultar_tentativa, criar_tentativa, listar_tentativas, resposta_tentativa, resultado_liberado
-from backend_v2.app.routes.activities import list_activity_functions
+from app.core.exceptions import CodelabException, NotFoundError
+from app.integrations.judge0 import Judge0TechnicalFailure
+from app.models.usuario import PerfilUsuario
+from app.schemas.tentativa import CriarTentativaRequest, TentativaHistoricoResponse
+from app.services.submission_service import calcular_nota, consultar_tentativa, criar_tentativa, listar_tentativas, resposta_tentativa, resultado_liberado
+from app.routes.activities import list_activity_functions
 
 
 class FakeExecutor:
@@ -54,11 +54,11 @@ class SubmissionServiceTests(unittest.TestCase):
 
     def _patch_data(self, *, enrolled=True):
         return (
-            patch("backend_v2.app.services.submission_service.ActivityFunctionRepository.get_function", new=AsyncMock(return_value=self.function)),
-            patch("backend_v2.app.services.submission_service.ActivityFunctionRepository.list_cases", new=AsyncMock(return_value=[self.case])),
-            patch("backend_v2.app.services.submission_service.ActivityRepository.get_by_uuid", new=AsyncMock(return_value=self.activity)),
-            patch("backend_v2.app.services.submission_service.EnrollmentRepository.exists", new=AsyncMock(return_value=enrolled)),
-            patch("backend_v2.app.services.submission_service.SubmissionRepository.count_consumed_attempts", new=AsyncMock(return_value=0)),
+            patch("app.services.submission_service.ActivityFunctionRepository.get_function", new=AsyncMock(return_value=self.function)),
+            patch("app.services.submission_service.ActivityFunctionRepository.list_cases", new=AsyncMock(return_value=[self.case])),
+            patch("app.services.submission_service.ActivityRepository.get_by_uuid", new=AsyncMock(return_value=self.activity)),
+            patch("app.services.submission_service.EnrollmentRepository.exists", new=AsyncMock(return_value=enrolled)),
+            patch("app.services.submission_service.SubmissionRepository.count_consumed_attempts", new=AsyncMock(return_value=0)),
         )
 
     def test_enrolled_student_creates_an_immutable_evaluated_attempt(self):
@@ -81,7 +81,7 @@ class SubmissionServiceTests(unittest.TestCase):
 
         patches = self._patch_data()
         with patches[0], patches[1], patches[2], patches[3], patches[4], patch(
-            "backend_v2.app.services.submission_service.SubmissionRepository.add_case_results", new=AsyncMock(),
+            "app.services.submission_service.SubmissionRepository.add_case_results", new=AsyncMock(),
         ) as persist:
             tentativa = asyncio.run(criar_tentativa(self.request, self.student, self.db, WrongReturnExecutor()))
         saved = persist.await_args.args[0][0]
@@ -101,9 +101,9 @@ class SubmissionServiceTests(unittest.TestCase):
         second = SimpleNamespace(uuid=uuid4(), entradas=[9], retorno_esperado=9, peso=Decimal("3"))
         patches = self._patch_data()
         with patches[0], patches[2], patches[3], patches[4], patch(
-            "backend_v2.app.services.submission_service.ActivityFunctionRepository.list_cases", new=AsyncMock(return_value=[self.case, second]),
+            "app.services.submission_service.ActivityFunctionRepository.list_cases", new=AsyncMock(return_value=[self.case, second]),
         ), patch(
-            "backend_v2.app.services.submission_service.SubmissionRepository.add_case_results", new=AsyncMock(),
+            "app.services.submission_service.SubmissionRepository.add_case_results", new=AsyncMock(),
         ) as persist:
             tentativa = asyncio.run(criar_tentativa(self.request, self.student, self.db, PartialExecutor()))
         self.assertEqual(tentativa.nota, Decimal("2.50"))
@@ -176,7 +176,7 @@ class SubmissionServiceTests(unittest.TestCase):
         self.activity.max_tentativas_por_funcao = 1
         patches = self._patch_data()
         with patches[0], patches[1], patches[2], patches[3], patch(
-            "backend_v2.app.services.submission_service.SubmissionRepository.count_consumed_attempts",
+            "app.services.submission_service.SubmissionRepository.count_consumed_attempts",
             new=AsyncMock(return_value=1),
         ):
             with self.assertRaisesRegex(CodelabException, "limite de tentativas") as error:
@@ -189,7 +189,7 @@ class SubmissionServiceTests(unittest.TestCase):
         self.activity.tipo = "PROVA"
         patches = self._patch_data()
         with patches[0], patches[1], patches[2], patches[3], patch(
-            "backend_v2.app.services.submission_service.SubmissionRepository.count_consumed_attempts",
+            "app.services.submission_service.SubmissionRepository.count_consumed_attempts",
             new=AsyncMock(return_value=1),
         ) as count_consumed:
             with self.assertRaisesRegex(CodelabException, "limite de tentativas"):
@@ -219,7 +219,7 @@ class SubmissionServiceTests(unittest.TestCase):
             nota=Decimal("6.67"),
         )
         with patch(
-            "backend_v2.app.services.submission_service.SubmissionRepository.best_score",
+            "app.services.submission_service.SubmissionRepository.best_score",
             new=AsyncMock(return_value=Decimal("6.67")),
         ) as best_score:
             response = asyncio.run(resposta_tentativa(
@@ -274,7 +274,7 @@ class SubmissionServiceTests(unittest.TestCase):
             visibilidade="OCULTO",
             descricao="Interno",
         )
-        with patch("backend_v2.app.routes.activities.listar_funcoes_internas", new=AsyncMock(return_value=([snapshot], [internal_case]))):
+        with patch("app.routes.activities.listar_funcoes_internas", new=AsyncMock(return_value=([snapshot], [internal_case]))):
             response = asyncio.run(list_activity_functions(self.activity.uuid, self.student, Mock()))
         self.assertEqual(response[0].casos_teste, [])
 
@@ -307,7 +307,7 @@ class SubmissionServiceTests(unittest.TestCase):
             descricao="Oculto",
             peso=1,
         )
-        with patch("backend_v2.app.routes.activities.listar_funcoes_internas", new=AsyncMock(return_value=([snapshot], [visible_case, hidden_case]))):
+        with patch("app.routes.activities.listar_funcoes_internas", new=AsyncMock(return_value=([snapshot], [visible_case, hidden_case]))):
             response = asyncio.run(list_activity_functions(self.activity.uuid, self.student, Mock()))
         self.assertEqual(len(response[0].casos_teste), 1)
         self.assertEqual(response[0].casos_teste[0].uuid, visible_case.uuid)
@@ -339,12 +339,12 @@ class SubmissionHistoryTests(unittest.TestCase):
 
     def _patch_history(self):
         return (
-            patch("backend_v2.app.services.submission_service.SubmissionRepository.get_by_uuid", new=AsyncMock(return_value=self.attempt)),
-            patch("backend_v2.app.services.submission_service.ActivityFunctionRepository.get_function", new=AsyncMock(return_value=self.function)),
-            patch("backend_v2.app.services.submission_service.ActivityRepository.get_by_uuid", new=AsyncMock(return_value=self.activity)),
-            patch("backend_v2.app.repositories.class_repository.ClassRepository.get_by_uuid", new=AsyncMock(return_value=SimpleNamespace(professor_uuid=self.teacher.uuid))),
-            patch("backend_v2.app.services.submission_service.SubmissionRepository.list_case_results", new=AsyncMock(return_value=[])),
-            patch("backend_v2.app.services.submission_service.ActivityFunctionRepository.list_cases", new=AsyncMock(return_value=[])),
+            patch("app.services.submission_service.SubmissionRepository.get_by_uuid", new=AsyncMock(return_value=self.attempt)),
+            patch("app.services.submission_service.ActivityFunctionRepository.get_function", new=AsyncMock(return_value=self.function)),
+            patch("app.services.submission_service.ActivityRepository.get_by_uuid", new=AsyncMock(return_value=self.activity)),
+            patch("app.repositories.class_repository.ClassRepository.get_by_uuid", new=AsyncMock(return_value=SimpleNamespace(professor_uuid=self.teacher.uuid))),
+            patch("app.services.submission_service.SubmissionRepository.list_case_results", new=AsyncMock(return_value=[])),
+            patch("app.services.submission_service.ActivityFunctionRepository.list_cases", new=AsyncMock(return_value=[])),
         )
 
     def test_teacher_detail_includes_student_name_and_enrollment_number(self):
@@ -370,9 +370,9 @@ class SubmissionHistoryTests(unittest.TestCase):
         with ExitStack() as stack:
             for context in self._patch_history():
                 stack.enter_context(context)
-            stack.enter_context(patch("backend_v2.app.services.submission_service.SubmissionRepository.list_case_results", new=AsyncMock(return_value=results)))
-            stack.enter_context(patch("backend_v2.app.services.submission_service.ActivityFunctionRepository.list_cases", new=AsyncMock(return_value=[visible, hidden])))
-            stack.enter_context(patch("backend_v2.app.services.submission_service.EnrollmentRepository.exists", new=AsyncMock(return_value=True)))
+            stack.enter_context(patch("app.services.submission_service.SubmissionRepository.list_case_results", new=AsyncMock(return_value=results)))
+            stack.enter_context(patch("app.services.submission_service.ActivityFunctionRepository.list_cases", new=AsyncMock(return_value=[visible, hidden])))
+            stack.enter_context(patch("app.services.submission_service.EnrollmentRepository.exists", new=AsyncMock(return_value=True)))
             student = asyncio.run(consultar_tentativa(self.attempt.uuid, self.student, self.db))
             teacher = asyncio.run(consultar_tentativa(self.attempt.uuid, self.teacher, self.db))
             self.activity.tipo = "PROVA"
@@ -393,8 +393,8 @@ class SubmissionHistoryTests(unittest.TestCase):
         with ExitStack() as stack:
             for context in self._patch_history():
                 stack.enter_context(context)
-            stack.enter_context(patch("backend_v2.app.services.submission_service.SubmissionRepository.list_case_results", new=AsyncMock(return_value=[legacy])))
-            stack.enter_context(patch("backend_v2.app.services.submission_service.ActivityFunctionRepository.list_cases", new=AsyncMock(return_value=[case])))
+            stack.enter_context(patch("app.services.submission_service.SubmissionRepository.list_case_results", new=AsyncMock(return_value=[legacy])))
+            stack.enter_context(patch("app.services.submission_service.ActivityFunctionRepository.list_cases", new=AsyncMock(return_value=[case])))
             result = asyncio.run(consultar_tentativa(self.attempt.uuid, self.teacher, self.db))
         self.assertEqual(result["resultados_casos"][0]["statusRetorno"], "NAO_INFORMADO")
         self.assertIsNone(result["resultados_casos"][0]["retornoObtido"])
@@ -406,7 +406,7 @@ class SubmissionHistoryTests(unittest.TestCase):
             for context in self._patch_history():
                 stack.enter_context(context)
             stack.enter_context(patch(
-                "backend_v2.app.services.submission_service.EnrollmentRepository.exists",
+                "app.services.submission_service.EnrollmentRepository.exists",
                 new=AsyncMock(return_value=True),
             ))
             result = asyncio.run(consultar_tentativa(self.attempt.uuid, self.student, self.db))
@@ -427,7 +427,7 @@ class SubmissionHistoryTests(unittest.TestCase):
             for context in self._patch_history():
                 stack.enter_context(context)
             stack.enter_context(patch(
-                "backend_v2.app.services.submission_service.EnrollmentRepository.exists",
+                "app.services.submission_service.EnrollmentRepository.exists",
                 new=AsyncMock(return_value=True),
             ))
             result = asyncio.run(consultar_tentativa(self.attempt.uuid, self.student, self.db))
@@ -444,7 +444,7 @@ class SubmissionHistoryTests(unittest.TestCase):
             for context in self._patch_history():
                 stack.enter_context(context)
             stack.enter_context(patch(
-                "backend_v2.app.services.submission_service.SubmissionRepository.list_summaries",
+                "app.services.submission_service.SubmissionRepository.list_summaries",
                 new=AsyncMock(return_value=[(t, self.function, self.activity, aluno, n)
                                            for n, t in enumerate([self.attempt, second], start=1)]),
             ))
@@ -470,7 +470,7 @@ class SubmissionHistoryTests(unittest.TestCase):
 
 class ProgressServiceTests(unittest.TestCase):
     def test_exam_progress_ignores_compilation_and_technical_errors(self):
-        from backend_v2.app.services.progress_service import consultar_progresso
+        from app.services.progress_service import consultar_progresso
 
         student = SimpleNamespace(uuid=uuid4(), perfil=PerfilUsuario.ALUNO)
         func_uuid = uuid4()
@@ -500,9 +500,9 @@ class ProgressServiceTests(unittest.TestCase):
             nota=None,
         )
 
-        with patch("backend_v2.app.services.progress_service.obter_atividade", new=AsyncMock(return_value=activity)), \
-             patch("backend_v2.app.services.progress_service.ActivityFunctionRepository.list_functions", new=AsyncMock(return_value=[function])), \
-             patch("backend_v2.app.services.progress_service.SubmissionRepository.list_for_student_functions", new=AsyncMock(return_value=[erro_comp, falha_tec])):
+        with patch("app.services.progress_service.obter_atividade", new=AsyncMock(return_value=activity)), \
+             patch("app.services.progress_service.ActivityFunctionRepository.list_functions", new=AsyncMock(return_value=[function])), \
+             patch("app.services.progress_service.SubmissionRepository.list_for_student_functions", new=AsyncMock(return_value=[erro_comp, falha_tec])):
             progress = asyncio.run(consultar_progresso(activity_uuid, student, Mock()))
 
         self.assertEqual(len(progress), 1)

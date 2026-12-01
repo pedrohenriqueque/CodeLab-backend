@@ -5,13 +5,13 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 from uuid import uuid4
 
-from backend_v2.app.core.exceptions import CodelabException
-from backend_v2.app.models.usuario import PerfilUsuario
-from backend_v2.app.schemas.funcao_atividade import (
+from app.core.exceptions import CodelabException
+from app.models.usuario import PerfilUsuario
+from app.schemas.funcao_atividade import (
     AssociarFuncaoAtividadeRequest,
     ReordenarFuncoesAtividadeRequest,
 )
-from backend_v2.app.services.activity_service import associar_funcao, reordenar_funcoes_internas
+from app.services.activity_service import associar_funcao, reordenar_funcoes_internas
 
 
 class ActivityFunctionTests(unittest.TestCase):
@@ -36,10 +36,10 @@ class ActivityFunctionTests(unittest.TestCase):
         request = AssociarFuncaoAtividadeRequest(funcaoUuid=self.source.uuid, notaMaxima=Decimal("4.50"))
 
         with (
-            patch("backend_v2.app.services.activity_service.obter_atividade", new=AsyncMock(return_value=self.activity)),
-            patch("backend_v2.app.services.activity_service.obter_funcao", new=AsyncMock(return_value=self.source)),
-            patch("backend_v2.app.services.activity_service.TestCaseRepository.list_by_function", new=AsyncMock(return_value=[self.source_case])),
-            patch("backend_v2.app.services.activity_service.ActivityFunctionRepository.next_order", new=AsyncMock(return_value=1)),
+            patch("app.services.activity_service.obter_atividade", new=AsyncMock(return_value=self.activity)),
+            patch("app.services.activity_service.obter_funcao", new=AsyncMock(return_value=self.source)),
+            patch("app.services.activity_service.TestCaseRepository.list_by_function", new=AsyncMock(return_value=[self.source_case])),
+            patch("app.services.activity_service.ActivityFunctionRepository.next_order", new=AsyncMock(return_value=1)),
         ):
             internal, cases = asyncio.run(associar_funcao(self.activity.uuid, request, self.professor, db))
 
@@ -61,10 +61,10 @@ class ActivityFunctionTests(unittest.TestCase):
         db = Mock()
         request = AssociarFuncaoAtividadeRequest(funcaoUuid=self.source.uuid, notaMaxima=Decimal("10"))
         with (
-            patch("backend_v2.app.services.activity_service.obter_atividade", new=AsyncMock(return_value=self.activity)),
-            patch("backend_v2.app.services.activity_service.obter_funcao", new=AsyncMock(return_value=self.source)),
-            patch("backend_v2.app.services.activity_service.TestCaseRepository.list_by_function", new=AsyncMock(return_value=[])),
-            patch("backend_v2.app.services.activity_service.ActivityFunctionRepository.next_order", new=AsyncMock()) as next_order,
+            patch("app.services.activity_service.obter_atividade", new=AsyncMock(return_value=self.activity)),
+            patch("app.services.activity_service.obter_funcao", new=AsyncMock(return_value=self.source)),
+            patch("app.services.activity_service.TestCaseRepository.list_by_function", new=AsyncMock(return_value=[])),
+            patch("app.services.activity_service.ActivityFunctionRepository.next_order", new=AsyncMock()) as next_order,
         ):
             with self.assertRaisesRegex(CodelabException, "ao menos um caso") as raised:
                 asyncio.run(associar_funcao(self.activity.uuid, request, self.professor, db))
@@ -78,7 +78,7 @@ class ActivityFunctionTests(unittest.TestCase):
         self.activity.status = "PUBLICADA"
         db = Mock()
         request = AssociarFuncaoAtividadeRequest(funcaoUuid=self.source.uuid, notaMaxima=Decimal("1"))
-        with patch("backend_v2.app.services.activity_service.obter_atividade", new=AsyncMock(return_value=self.activity)):
+        with patch("app.services.activity_service.obter_atividade", new=AsyncMock(return_value=self.activity)):
             with self.assertRaisesRegex(CodelabException, "rascunho"):
                 asyncio.run(associar_funcao(self.activity.uuid, request, self.professor, db))
 
@@ -88,8 +88,8 @@ class ActivityFunctionTests(unittest.TestCase):
         db = Mock()
         request = ReordenarFuncoesAtividadeRequest(funcoesAtividadeUuid=[first.uuid])
         with (
-            patch("backend_v2.app.services.activity_service.obter_atividade", new=AsyncMock(return_value=self.activity)),
-            patch("backend_v2.app.services.activity_service.ActivityFunctionRepository.list_functions", new=AsyncMock(return_value=[first, second])),
+            patch("app.services.activity_service.obter_atividade", new=AsyncMock(return_value=self.activity)),
+            patch("app.services.activity_service.ActivityFunctionRepository.list_functions", new=AsyncMock(return_value=[first, second])),
         ):
             with self.assertRaisesRegex(CodelabException, "exatamente"):
                 asyncio.run(reordenar_funcoes_internas(self.activity.uuid, request, self.professor, db))
@@ -103,8 +103,8 @@ class ActivityFunctionTests(unittest.TestCase):
         db.commit = AsyncMock()
         request = ReordenarFuncoesAtividadeRequest(funcoesAtividadeUuid=[second.uuid, first.uuid])
         with (
-            patch("backend_v2.app.services.activity_service.obter_atividade", new=AsyncMock(return_value=self.activity)),
-            patch("backend_v2.app.services.activity_service.ActivityFunctionRepository.list_functions", new=AsyncMock(return_value=[first, second])),
+            patch("app.services.activity_service.obter_atividade", new=AsyncMock(return_value=self.activity)),
+            patch("app.services.activity_service.ActivityFunctionRepository.list_functions", new=AsyncMock(return_value=[first, second])),
         ):
             ordered = asyncio.run(reordenar_funcoes_internas(self.activity.uuid, request, self.professor, db))
         self.assertEqual([funcao.uuid for funcao in ordered], [second.uuid, first.uuid])

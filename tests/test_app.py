@@ -10,10 +10,10 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from pydantic import ValidationError as PydanticValidationError
 
-from backend_v2.app.config.settings import BACKEND_ROOT, Settings
-from backend_v2.app.core.exceptions import CodelabException
-from backend_v2.app.schemas.base import ApiSchema
-from backend_v2.app.main import create_app
+from app.config.settings import BACKEND_ROOT, Settings
+from app.core.exceptions import CodelabException
+from app.schemas.base import ApiSchema
+from app.main import create_app
 
 
 DATABASE_URL = "postgresql+asyncpg://fixture:fixture_password@localhost:5432/codelab_v2"
@@ -170,20 +170,20 @@ from unittest.mock import patch
 from pydantic_settings import BaseSettings
 with patch.object(BaseSettings, '__init__', side_effect=AssertionError('eager settings')):
     with patch('socket.socket.connect', side_effect=AssertionError('network on import')):
-        from backend_v2.app.main import app, create_app
+        from app.main import app, create_app
 assert callable(app)
 '''
         environment = {key: value for key, value in os.environ.items()
                        if key.upper() not in {"PYTHONPATH", "DATABASE_URL", "SECRET_KEY"}
                        and not key.upper().startswith("CODELAB_V2_")}
         result = subprocess.run(
-            [sys.executable, "-c", script], cwd=BACKEND_ROOT.parent,
+            [sys.executable, "-c", script], cwd=BACKEND_ROOT,
             env=environment, capture_output=True, text=True, timeout=30,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_asgi_entrypoint_initializes_only_when_called(self):
-        from backend_v2.app import main as main_module
+        from app import main as main_module
 
         main_module._runtime.cache_clear()
         try:
@@ -195,7 +195,7 @@ assert callable(app)
             main_module._runtime.cache_clear()
 
     def test_asgi_entrypoint_rejects_invalid_config_on_startup(self):
-        from backend_v2.app import main as main_module
+        from app import main as main_module
 
         main_module._runtime.cache_clear()
         try:
@@ -207,7 +207,7 @@ assert callable(app)
             main_module._runtime.cache_clear()
 
     def test_invalid_configuration_fails_explicitly_before_serving(self):
-        with patch("backend_v2.app.main.get_settings", side_effect=ValueError("configuração ausente")):
+        with patch("app.main.get_settings", side_effect=ValueError("configuração ausente")):
             with self.assertRaisesRegex(ValueError, "configuração ausente"):
                 create_app()
 

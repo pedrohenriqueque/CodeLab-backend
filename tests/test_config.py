@@ -8,8 +8,8 @@ from unittest.mock import patch
 
 from pydantic import ValidationError
 
-from backend_v2 import check_config
-from backend_v2.app.config.settings import BACKEND_ROOT, Settings
+import check_config
+from app.config.settings import BACKEND_ROOT, Settings
 
 
 # Valores sintéticos: nunca conectamos ao banco nem usamos credenciais reais.

@@ -10,7 +10,7 @@ from alembic import command
 from alembic.config import Config
 from sqlalchemy.engine import make_url
 
-from .app.config.settings import BACKEND_ROOT, Settings, get_settings
+from app.config.settings import BACKEND_ROOT, Settings, get_settings
 
 
 def migration_config(settings: Settings) -> Config:

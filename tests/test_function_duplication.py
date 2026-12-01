@@ -4,9 +4,9 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 from uuid import uuid4
 
-from backend_v2.app.core.exceptions import CodelabException
-from backend_v2.app.models.usuario import PerfilUsuario
-from backend_v2.app.services.function_service import duplicar_funcao
+from app.core.exceptions import CodelabException
+from app.models.usuario import PerfilUsuario
+from app.services.function_service import duplicar_funcao
 
 
 class FunctionDuplicationTests(unittest.TestCase):

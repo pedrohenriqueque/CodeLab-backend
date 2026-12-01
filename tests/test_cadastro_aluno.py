@@ -5,10 +5,10 @@ from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
-from backend_v2.app.config.settings import Settings
-from backend_v2.app.core.exceptions import CodelabException
-from backend_v2.app.main import create_app
-from backend_v2.app.models.usuario import PerfilUsuario
+from app.config.settings import Settings
+from app.core.exceptions import CodelabException
+from app.main import create_app
+from app.models.usuario import PerfilUsuario
 
 
 DATABASE_URL = "postgresql+asyncpg://fixture:fixture_password@localhost:5432/codelab_v2"
@@ -42,12 +42,12 @@ class CadastroAlunoTests(unittest.TestCase):
 
         with (
             patch(
-                "backend_v2.app.routes.auth.cadastrar_aluno",
+                "app.routes.auth.cadastrar_aluno",
                 new_callable=AsyncMock,
                 return_value=aluno,
             ) as cadastrar,
             patch(
-                "backend_v2.app.routes.auth.create_access_token",
+                "app.routes.auth.create_access_token",
                 return_value="token-de-teste",
             ),
             TestClient(self.app) as client,
@@ -65,7 +65,7 @@ class CadastroAlunoTests(unittest.TestCase):
     def test_cadastro_duplicado_retorna_409(self):
         with (
             patch(
-                "backend_v2.app.routes.auth.cadastrar_aluno",
+                "app.routes.auth.cadastrar_aluno",
                 new_callable=AsyncMock,
                 side_effect=CodelabException(
                     "E-mail ou matrícula já cadastrado(a).",
@@ -85,7 +85,7 @@ class CadastroAlunoTests(unittest.TestCase):
     def test_cadastro_nao_aceita_perfil_enviado(self):
         with (
             patch(
-                "backend_v2.app.routes.auth.cadastrar_aluno",
+                "app.routes.auth.cadastrar_aluno",
                 new_callable=AsyncMock,
             ) as cadastrar,
             TestClient(self.app) as client,

@@ -5,10 +5,10 @@ from types import SimpleNamespace as NS
 from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
-from backend_v2.app.core.exceptions import CodelabException
-from backend_v2.app.models.usuario import PerfilUsuario
-from backend_v2.app.schemas.dashboard import DashboardResponse
-from backend_v2.app.services.dashboard_service import consultar_dashboard, projetar_dashboard
+from app.core.exceptions import CodelabException
+from app.models.usuario import PerfilUsuario
+from app.schemas.dashboard import DashboardResponse
+from app.services.dashboard_service import consultar_dashboard, projetar_dashboard
 
 
 class DashboardTests(unittest.IsolatedAsyncioTestCase):
@@ -79,7 +79,7 @@ class DashboardTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(error.exception.status_code, 403)
 
     async def test_foreign_teacher_and_unenrolled_student_denied(self):
-        with patch('backend_v2.app.services.dashboard_service.ClassRepository') as classes, patch('backend_v2.app.services.dashboard_service.EnrollmentRepository') as enrollments:
+        with patch('app.services.dashboard_service.ClassRepository') as classes, patch('app.services.dashboard_service.EnrollmentRepository') as enrollments:
             classes.return_value.get_by_uuid = AsyncMock(return_value=self.turma)
             enrollments.return_value.exists = AsyncMock(return_value=False)
             for user in [NS(uuid=uuid4(), perfil=PerfilUsuario.PROFESSOR), self.student]:

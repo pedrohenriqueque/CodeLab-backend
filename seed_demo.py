@@ -8,16 +8,16 @@ from decimal import Decimal
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .app.config.database import make_engine, make_session_factory
-from .app.config.settings import Settings, get_settings
-from .app.core.security import get_password_hash
-from .app.models.atividade import Atividade
-from .app.models.caso_teste import CasoTeste
-from .app.models.funcao import FuncaoBiblioteca
-from .app.models.funcao_atividade import CasoTesteAtividade, FuncaoAtividade
-from .app.models.tentativa import ResultadoCasoTentativa, Tentativa
-from .app.models.turma import MatriculaTurma, Turma
-from .app.models.usuario import PerfilUsuario, Usuario
+from app.config.database import make_engine, make_session_factory
+from app.config.settings import Settings, get_settings
+from app.core.security import get_password_hash
+from app.models.atividade import Atividade
+from app.models.caso_teste import CasoTeste
+from app.models.funcao import FuncaoBiblioteca
+from app.models.funcao_atividade import CasoTesteAtividade, FuncaoAtividade
+from app.models.tentativa import ResultadoCasoTentativa, Tentativa
+from app.models.turma import MatriculaTurma, Turma
+from app.models.usuario import PerfilUsuario, Usuario
 
 
 DEMO_PASSWORD = "123456"

@@ -14,8 +14,8 @@ from alembic import command
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from backend_v2.manage_db import migration_config
-from backend_v2.app.config.settings import Settings
+from manage_db import migration_config
+from app.config.settings import Settings
 
 
 class PostgreSQLIntegrationTests(unittest.TestCase):

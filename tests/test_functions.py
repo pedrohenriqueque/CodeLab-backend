@@ -7,15 +7,15 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from backend_v2.app.config.database import get_db
-from backend_v2.app.config.settings import Settings
-from backend_v2.app.core.exceptions import CodelabException
-from backend_v2.app.dependencies.authentication import get_current_user
-from backend_v2.app.main import create_app
-from backend_v2.app.models.usuario import PerfilUsuario
-from backend_v2.app.routes.functions import to_response
-from backend_v2.app.schemas.funcao import AtualizarFuncaoRequest, CriarFuncaoRequest
-from backend_v2.app.services.function_service import atualizar_funcao, criar_funcao, obter_funcao
+from app.config.database import get_db
+from app.config.settings import Settings
+from app.core.exceptions import CodelabException
+from app.dependencies.authentication import get_current_user
+from app.main import create_app
+from app.models.usuario import PerfilUsuario
+from app.routes.functions import to_response
+from app.schemas.funcao import AtualizarFuncaoRequest, CriarFuncaoRequest
+from app.services.function_service import atualizar_funcao, criar_funcao, obter_funcao
 
 DATABASE_URL = "postgresql+asyncpg://fixture:fixture_password@localhost:5432/codelab_v2"
 SECRET_KEY = "fixture-only-not-for-runtime-" + "x" * 32
@@ -98,7 +98,7 @@ class FunctionTests(unittest.TestCase):
         function = SimpleNamespace(uuid=uuid4(), professor_uuid=uuid4(), compartilhada=True)
         db = Mock(); db.scalar = AsyncMock(return_value=function)
         with self.assertRaisesRegex(CodelabException, "proprietário") as error:
-            asyncio.run(atualizar_funcao(function.uuid, __import__("backend_v2.app.schemas.funcao", fromlist=["AtualizarFuncaoRequest"]).AtualizarFuncaoRequest(nome="Outro"), self.professor, db))
+            asyncio.run(atualizar_funcao(function.uuid, __import__("app.schemas.funcao", fromlist=["AtualizarFuncaoRequest"]).AtualizarFuncaoRequest(nome="Outro"), self.professor, db))
         self.assertEqual(error.exception.status_code, 403)
         db.commit.assert_not_called()
 

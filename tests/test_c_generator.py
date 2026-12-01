@@ -1,8 +1,8 @@
 import unittest
 
-from backend_v2.app.integrations.judge0 import Judge0TechnicalFailure
-from backend_v2.app.services.evaluation_service import EvaluationService
-from backend_v2.app.services.gerador_service import (
+from app.integrations.judge0 import Judge0TechnicalFailure
+from app.services.evaluation_service import EvaluationService
+from app.services.gerador_service import (
     UnsupportedCSignatureError,
     gerar_programa_teste,
 )

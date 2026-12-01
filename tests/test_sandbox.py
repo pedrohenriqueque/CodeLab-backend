@@ -1,8 +1,8 @@
 import asyncio
 import unittest
 
-from backend_v2.app.integrations.judge0 import Judge0TechnicalFailure
-from backend_v2.app.services.sandbox_service import executar_playground
+from app.integrations.judge0 import Judge0TechnicalFailure
+from app.services.sandbox_service import executar_playground
 
 
 class FakeExecutor:

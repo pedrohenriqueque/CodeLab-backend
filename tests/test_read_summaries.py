@@ -8,18 +8,18 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
 
-from backend_v2.app.config.database import get_db
-from backend_v2.app.config.settings import Settings
-from backend_v2.app.dependencies.authentication import get_current_user
-from backend_v2.app.main import create_app
-from backend_v2.app.models.base import Base
-from backend_v2.app.models.usuario import Usuario, PerfilUsuario
-from backend_v2.app.models.turma import Turma, MatriculaTurma
-from backend_v2.app.models.atividade import Atividade
-from backend_v2.app.models.funcao_atividade import FuncaoAtividade, CasoTesteAtividade
-from backend_v2.app.models.tentativa import Tentativa, ResultadoCasoTentativa
-from backend_v2.app.services.progress_service import calcular_progresso_funcao
-from backend_v2.app.services.submission_service import listar_tentativas
+from app.config.database import get_db
+from app.config.settings import Settings
+from app.dependencies.authentication import get_current_user
+from app.main import create_app
+from app.models.base import Base
+from app.models.usuario import Usuario, PerfilUsuario
+from app.models.turma import Turma, MatriculaTurma
+from app.models.atividade import Atividade
+from app.models.funcao_atividade import FuncaoAtividade, CasoTesteAtividade
+from app.models.tentativa import Tentativa, ResultadoCasoTentativa
+from app.services.progress_service import calcular_progresso_funcao
+from app.services.submission_service import listar_tentativas
 
 
 class AsyncSessionFixture:

@@ -6,8 +6,8 @@ from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from backend_v2.app.config.settings import Settings, get_settings
-from backend_v2.app.models import Base
+from app.config.settings import Settings, get_settings
+from app.models import Base
 
 config = context.config
 target_metadata = Base.metadata

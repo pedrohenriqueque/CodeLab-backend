@@ -6,9 +6,9 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 from uuid import uuid4
 
-from backend_v2.app.core.exceptions import CodelabException
-from backend_v2.app.models.usuario import PerfilUsuario
-from backend_v2.app.services.activity_service import (
+from app.core.exceptions import CodelabException
+from app.models.usuario import PerfilUsuario
+from app.services.activity_service import (
     atividade_aceita_submissoes,
     encerrar_atividade,
     obter_atividade,
@@ -35,9 +35,9 @@ class ActivityLifecycleTests(unittest.TestCase):
         db.commit = AsyncMock()
         db.refresh = AsyncMock()
         with (
-            patch("backend_v2.app.services.activity_service.obter_atividade", new=AsyncMock(return_value=self.activity)),
-            patch("backend_v2.app.services.activity_service.ActivityFunctionRepository.list_functions", new=AsyncMock(return_value=[first, second])),
-            patch("backend_v2.app.services.activity_service.ActivityFunctionRepository.list_cases", new=AsyncMock(return_value=cases)),
+            patch("app.services.activity_service.obter_atividade", new=AsyncMock(return_value=self.activity)),
+            patch("app.services.activity_service.ActivityFunctionRepository.list_functions", new=AsyncMock(return_value=[first, second])),
+            patch("app.services.activity_service.ActivityFunctionRepository.list_cases", new=AsyncMock(return_value=cases)),
         ):
             published = asyncio.run(publicar_atividade(self.activity.uuid, self.professor, db))
         self.assertEqual(published.status, "PUBLICADA")
@@ -48,9 +48,9 @@ class ActivityLifecycleTests(unittest.TestCase):
         function = SimpleNamespace(uuid=uuid4(), nota_maxima=Decimal("10"))
         db = Mock()
         with (
-            patch("backend_v2.app.services.activity_service.obter_atividade", new=AsyncMock(return_value=self.activity)),
-            patch("backend_v2.app.services.activity_service.ActivityFunctionRepository.list_functions", new=AsyncMock(return_value=[function])),
-            patch("backend_v2.app.services.activity_service.ActivityFunctionRepository.list_cases", new=AsyncMock(return_value=[])),
+            patch("app.services.activity_service.obter_atividade", new=AsyncMock(return_value=self.activity)),
+            patch("app.services.activity_service.ActivityFunctionRepository.list_functions", new=AsyncMock(return_value=[function])),
+            patch("app.services.activity_service.ActivityFunctionRepository.list_cases", new=AsyncMock(return_value=[])),
         ):
             with self.assertRaisesRegex(CodelabException, "caso de teste"):
                 asyncio.run(publicar_atividade(self.activity.uuid, self.professor, db))
@@ -61,9 +61,9 @@ class ActivityLifecycleTests(unittest.TestCase):
         cases = [SimpleNamespace(funcao_atividade_uuid=function.uuid, visibilidade="OCULTO")]
         db = Mock(commit=AsyncMock(), refresh=AsyncMock())
         with (
-            patch("backend_v2.app.services.activity_service.obter_atividade", new=AsyncMock(return_value=self.activity)),
-            patch("backend_v2.app.services.activity_service.ActivityFunctionRepository.list_functions", new=AsyncMock(return_value=[function])),
-            patch("backend_v2.app.services.activity_service.ActivityFunctionRepository.list_cases", new=AsyncMock(return_value=cases)),
+            patch("app.services.activity_service.obter_atividade", new=AsyncMock(return_value=self.activity)),
+            patch("app.services.activity_service.ActivityFunctionRepository.list_functions", new=AsyncMock(return_value=[function])),
+            patch("app.services.activity_service.ActivityFunctionRepository.list_cases", new=AsyncMock(return_value=cases)),
         ):
             published = asyncio.run(publicar_atividade(self.activity.uuid, self.professor, db))
         self.assertEqual(published.status, "PUBLICADA")
@@ -74,9 +74,9 @@ class ActivityLifecycleTests(unittest.TestCase):
         function = SimpleNamespace(uuid=uuid4(), nota_maxima=Decimal("9"))
         db = Mock()
         with (
-            patch("backend_v2.app.services.activity_service.obter_atividade", new=AsyncMock(return_value=self.activity)),
-            patch("backend_v2.app.services.activity_service.ActivityFunctionRepository.list_functions", new=AsyncMock(return_value=[function])),
-            patch("backend_v2.app.services.activity_service.ActivityFunctionRepository.list_cases", new=AsyncMock(return_value=[SimpleNamespace(funcao_atividade_uuid=function.uuid)])),
+            patch("app.services.activity_service.obter_atividade", new=AsyncMock(return_value=self.activity)),
+            patch("app.services.activity_service.ActivityFunctionRepository.list_functions", new=AsyncMock(return_value=[function])),
+            patch("app.services.activity_service.ActivityFunctionRepository.list_cases", new=AsyncMock(return_value=[SimpleNamespace(funcao_atividade_uuid=function.uuid)])),
         ):
             with self.assertRaisesRegex(CodelabException, "totalizar 10"):
                 asyncio.run(publicar_atividade(self.activity.uuid, self.professor, db))
@@ -84,14 +84,14 @@ class ActivityLifecycleTests(unittest.TestCase):
 
     def test_manual_close_only_accepts_published_activity(self):
         db = Mock()
-        with patch("backend_v2.app.services.activity_service.obter_atividade", new=AsyncMock(return_value=self.activity)):
+        with patch("app.services.activity_service.obter_atividade", new=AsyncMock(return_value=self.activity)):
             with self.assertRaisesRegex(CodelabException, "publicadas"):
                 asyncio.run(encerrar_atividade(self.activity.uuid, self.professor, db))
 
         self.activity.status = "PUBLICADA"
         db.commit = AsyncMock()
         db.refresh = AsyncMock()
-        with patch("backend_v2.app.services.activity_service.obter_atividade", new=AsyncMock(return_value=self.activity)):
+        with patch("app.services.activity_service.obter_atividade", new=AsyncMock(return_value=self.activity)):
             closed = asyncio.run(encerrar_atividade(self.activity.uuid, self.professor, db))
         self.assertEqual(closed.status, "ENCERRADA")
         db.commit.assert_awaited_once()
@@ -107,8 +107,8 @@ class ActivityLifecycleTests(unittest.TestCase):
         self.activity.status = "PUBLICADA"
         self.activity.turma_uuid = uuid4()
         with (
-            patch("backend_v2.app.services.activity_service.ActivityRepository.get_by_uuid", new=AsyncMock(return_value=self.activity)),
-            patch("backend_v2.app.services.activity_service.EnrollmentRepository.exists", new=AsyncMock(return_value=True)),
+            patch("app.services.activity_service.ActivityRepository.get_by_uuid", new=AsyncMock(return_value=self.activity)),
+            patch("app.services.activity_service.EnrollmentRepository.exists", new=AsyncMock(return_value=True)),
         ):
             activity = asyncio.run(obter_atividade(self.activity.uuid, aluno, Mock()))
         self.assertEqual(activity, self.activity)
@@ -117,8 +117,8 @@ class ActivityLifecycleTests(unittest.TestCase):
         aluno = SimpleNamespace(uuid=uuid4(), perfil=PerfilUsuario.ALUNO)
         self.activity.turma_uuid = uuid4()
         with (
-            patch("backend_v2.app.services.activity_service.ActivityRepository.get_by_uuid", new=AsyncMock(return_value=self.activity)),
-            patch("backend_v2.app.services.activity_service.EnrollmentRepository.exists", new=AsyncMock(return_value=True)),
+            patch("app.services.activity_service.ActivityRepository.get_by_uuid", new=AsyncMock(return_value=self.activity)),
+            patch("app.services.activity_service.EnrollmentRepository.exists", new=AsyncMock(return_value=True)),
         ):
             with self.assertRaisesRegex(CodelabException, "não disponível"):
                 asyncio.run(obter_atividade(self.activity.uuid, aluno, Mock()))

@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 from uuid import uuid4
 
-from backend_v2.seed_demo import (
+from seed_demo import (
     ATTEMPT_CASES,
     ATTEMPT_CODES,
     USERS,
@@ -19,12 +19,12 @@ from backend_v2.seed_demo import (
     seed_case_scenarios,
     validate_seed_target,
 )
-from backend_v2.app.models.usuario import PerfilUsuario, Usuario
+from app.models.usuario import PerfilUsuario, Usuario
 
 
 class SeedTargetTests(unittest.TestCase):
     def test_demo_admin_email_is_valid_for_api_response(self):
-        from backend_v2.app.schemas.usuario import UsuarioResponse
+        from app.schemas.usuario import UsuarioResponse
 
         admin = next(user for user in USERS if user[3] == PerfilUsuario.ADMIN)
         response = UsuarioResponse(
@@ -64,8 +64,8 @@ class SeedDataTests(unittest.IsolatedAsyncioTestCase):
         turma = SimpleNamespace(uuid=uuid4())
         empty, hidden_sum, hidden_bool = [SimpleNamespace(uuid=uuid4()) for _ in range(3)]
         with (
-            patch("backend_v2.seed_demo.get_or_create_function", new=AsyncMock(side_effect=[empty, hidden_sum, hidden_bool])) as functions,
-            patch("backend_v2.seed_demo.create_demo_activity", new=AsyncMock()) as activities,
+            patch("seed_demo.get_or_create_function", new=AsyncMock(side_effect=[empty, hidden_sum, hidden_bool])) as functions,
+            patch("seed_demo.create_demo_activity", new=AsyncMock()) as activities,
         ):
             await seed_case_scenarios(session, professor, turma)
         self.assertEqual(functions.call_args_list[0].args[7], [])
@@ -91,7 +91,7 @@ class SeedDataTests(unittest.IsolatedAsyncioTestCase):
         session.add_all.assert_not_called()
 
     async def test_test_environment_is_rejected_before_creating_an_engine(self):
-        with patch("backend_v2.seed_demo.make_engine") as make_engine:
+        with patch("seed_demo.make_engine") as make_engine:
             with self.assertRaises(ValueError):
                 await seed(SimpleNamespace(environment="test"))
         make_engine.assert_not_called()

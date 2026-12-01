@@ -6,14 +6,14 @@ from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
-from backend_v2.app.config.database import get_db
-from backend_v2.app.config.settings import Settings
-from backend_v2.app.core.exceptions import CodelabException
-from backend_v2.app.dependencies.authentication import get_current_user
-from backend_v2.app.main import create_app
-from backend_v2.app.models.usuario import PerfilUsuario
-from backend_v2.app.schemas.turma import AtualizarTurmaRequest, IngressarTurmaRequest
-from backend_v2.app.services.class_service import atualizar_turma, ingressar_na_turma, listar_alunos_turma, remover_aluno_turma
+from app.config.database import get_db
+from app.config.settings import Settings
+from app.core.exceptions import CodelabException
+from app.dependencies.authentication import get_current_user
+from app.main import create_app
+from app.models.usuario import PerfilUsuario
+from app.schemas.turma import AtualizarTurmaRequest, IngressarTurmaRequest
+from app.services.class_service import atualizar_turma, ingressar_na_turma, listar_alunos_turma, remover_aluno_turma
 
 
 DATABASE_URL = "postgresql+asyncpg://fixture:fixture_password@localhost:5432/codelab_v2"
@@ -41,7 +41,7 @@ class ClassTests(unittest.TestCase):
             professor_uuid=self.professor.uuid,
         )
         with (
-            patch("backend_v2.app.routes.classes.criar_turma", new_callable=AsyncMock, return_value=turma) as create,
+            patch("app.routes.classes.criar_turma", new_callable=AsyncMock, return_value=turma) as create,
             TestClient(self.app) as client,
         ):
             response = client.post("/api/turmas", json={"nome": "Algoritmos"})
@@ -104,7 +104,7 @@ class ClassTests(unittest.TestCase):
         alunos = [SimpleNamespace(uuid=uuid4(), nome="Aluno", matricula="2026001")]
         db = Mock()
         db.get = AsyncMock(return_value=turma)
-        with patch("backend_v2.app.services.class_service.EnrollmentRepository.list_students", new_callable=AsyncMock, return_value=alunos) as list_students:
+        with patch("app.services.class_service.EnrollmentRepository.list_students", new_callable=AsyncMock, return_value=alunos) as list_students:
             result = asyncio.run(listar_alunos_turma(turma.uuid, self.professor, db))
         self.assertEqual(result, alunos)
         list_students.assert_awaited_once()
@@ -115,7 +115,7 @@ class ClassTests(unittest.TestCase):
         db = Mock()
         db.commit = AsyncMock()
         db.get = AsyncMock(return_value=turma)
-        with patch("backend_v2.app.services.class_service.EnrollmentRepository.remove", new_callable=AsyncMock, return_value=True) as remove:
+        with patch("app.services.class_service.EnrollmentRepository.remove", new_callable=AsyncMock, return_value=True) as remove:
             asyncio.run(remover_aluno_turma(turma.uuid, aluno, self.professor, db))
         remove.assert_awaited_once_with(turma.uuid, aluno)
         db.commit.assert_awaited_once()
@@ -124,7 +124,7 @@ class ClassTests(unittest.TestCase):
         turma = uuid4()
         aluno = uuid4()
         with (
-            patch("backend_v2.app.routes.classes.remover_aluno_turma", new_callable=AsyncMock) as remove,
+            patch("app.routes.classes.remover_aluno_turma", new_callable=AsyncMock) as remove,
             TestClient(self.app) as client,
         ):
             response = client.delete(f"/api/turmas/{turma}/alunos/{aluno}")
@@ -143,7 +143,7 @@ class ClassTests(unittest.TestCase):
             inicio_aulas="05/08/2026",
         )
         with (
-            patch("backend_v2.app.routes.classes.listar_turmas", new_callable=AsyncMock, return_value=[turma]),
+            patch("app.routes.classes.listar_turmas", new_callable=AsyncMock, return_value=[turma]),
             TestClient(self.app) as client,
         ):
             response = client.get("/api/turmas")
@@ -168,7 +168,7 @@ class ClassTests(unittest.TestCase):
             inicio_aulas=None,
         )
         with (
-            patch("backend_v2.app.routes.classes.criar_turma", new_callable=AsyncMock, return_value=turma) as create,
+            patch("app.routes.classes.criar_turma", new_callable=AsyncMock, return_value=turma) as create,
             TestClient(self.app) as client,
         ):
             response = client.post("/api/turmas", json={"nome": "Algoritmos I - 2026"})
