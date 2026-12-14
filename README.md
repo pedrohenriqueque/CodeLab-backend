@@ -4,7 +4,7 @@ API REST do **CodeLab**, plataforma web de ensino de programação em C com gera
 
 ## Tecnologias
 
-- **Python 3.12+**
+- **Python 3.14+**
 - **FastAPI** + **Uvicorn**
 - **Pydantic v2** e **pydantic-settings**
 - **SQLAlchemy 2** (assíncrono com **asyncpg**) + **Alembic**
@@ -32,6 +32,7 @@ API REST do **CodeLab**, plataforma web de ensino de programação em C com gera
 ├── create_first_admin.py    # Criação explícita do primeiro usuário ADMIN
 ├── manage_db.py             # Execução controlada de migrações Alembic
 ├── alembic.ini
+├── Dockerfile
 ├── .env.example
 └── requirements.txt
 ```
@@ -123,3 +124,20 @@ Execute a suíte unitária completa a partir da raiz do repositório:
 ```bash
 python -m unittest discover tests
 ```
+
+## Docker
+
+Construa a imagem a partir da raiz do repositório:
+
+```bash
+docker build -t codelab-backend .
+```
+
+Execute passando o arquivo `.env` com as variáveis `CODELAB_V2_*`:
+
+```bash
+docker run --rm --env-file .env -p 8000:8000 codelab-backend
+```
+
+- Se o container precisar acessar PostgreSQL ou Judge0 rodando localmente na sua máquina host, utilize `host.docker.internal` no lugar de `localhost`/`127.0.0.1` na URL correspondente.
+- A porta configurável via variável `PORT` (padrão `8000`) torna a imagem compatível diretamente com plataformas como GCP Cloud Run, Azure Container Apps e Render.

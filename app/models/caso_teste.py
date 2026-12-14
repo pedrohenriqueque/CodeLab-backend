@@ -1,5 +1,5 @@
-import uuid
 from decimal import Decimal
+from uuid import UUID as PyUUID, uuid4
 
 from sqlalchemy import ForeignKey, JSON, Numeric, String, Text
 from sqlalchemy.dialects.postgresql import UUID
@@ -11,8 +11,8 @@ from .base import Base
 class CasoTeste(Base):
     __tablename__ = "casos_teste"
 
-    uuid: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    funcao_uuid: Mapped[uuid.UUID] = mapped_column(
+    uuid: Mapped[PyUUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid4)
+    funcao_uuid: Mapped[PyUUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("funcoes_biblioteca.uuid", ondelete="CASCADE"), nullable=False
     )
     entradas: Mapped[list[object]] = mapped_column(JSON, nullable=False)

@@ -1,4 +1,4 @@
-import uuid
+from uuid import UUID as PyUUID, uuid4
 
 from sqlalchemy import Boolean, ForeignKey, String, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
@@ -10,11 +10,11 @@ from .base import Base
 class Turma(Base):
     __tablename__ = "turmas"
 
-    uuid: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    uuid: Mapped[PyUUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid4)
     nome: Mapped[str] = mapped_column(String(200), nullable=False)
     codigo: Mapped[str] = mapped_column(String(16), nullable=False, unique=True)
     ativa: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
-    professor_uuid: Mapped[uuid.UUID] = mapped_column(
+    professor_uuid: Mapped[PyUUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("usuarios.uuid", ondelete="RESTRICT"), nullable=False
     )
 
@@ -25,10 +25,10 @@ class MatriculaTurma(Base):
         UniqueConstraint("turma_uuid", "aluno_uuid", name="uq_matriculas_turma_aluno"),
     )
 
-    uuid: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    turma_uuid: Mapped[uuid.UUID] = mapped_column(
+    uuid: Mapped[PyUUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid4)
+    turma_uuid: Mapped[PyUUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("turmas.uuid", ondelete="CASCADE"), nullable=False
     )
-    aluno_uuid: Mapped[uuid.UUID] = mapped_column(
+    aluno_uuid: Mapped[PyUUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("usuarios.uuid", ondelete="RESTRICT"), nullable=False
     )

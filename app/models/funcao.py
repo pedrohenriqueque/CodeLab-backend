@@ -1,4 +1,5 @@
-import uuid
+from typing import TYPE_CHECKING
+from uuid import UUID as PyUUID, uuid4
 
 from sqlalchemy import Boolean, ForeignKey, JSON, String, Text
 from sqlalchemy.dialects.postgresql import UUID
@@ -6,12 +7,15 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base
 
+if TYPE_CHECKING:
+    from .usuario import Usuario
+
 
 class FuncaoBiblioteca(Base):
     __tablename__ = "funcoes_biblioteca"
 
-    uuid: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    professor_uuid: Mapped[uuid.UUID] = mapped_column(
+    uuid: Mapped[PyUUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid4)
+    professor_uuid: Mapped[PyUUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("usuarios.uuid", ondelete="RESTRICT"), nullable=False
     )
     nome: Mapped[str] = mapped_column(String(100), nullable=False)

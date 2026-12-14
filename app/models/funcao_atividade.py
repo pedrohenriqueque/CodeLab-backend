@@ -1,5 +1,5 @@
-import uuid
 from decimal import Decimal
+from uuid import UUID as PyUUID, uuid4
 
 from sqlalchemy import ForeignKey, Integer, JSON, Numeric, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
@@ -12,8 +12,8 @@ class FuncaoAtividade(Base):
     __tablename__ = "funcoes_atividade"
     __table_args__ = (UniqueConstraint("atividade_uuid", "ordem", name="uq_funcoes_atividade_ordem"),)
 
-    uuid: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    atividade_uuid: Mapped[uuid.UUID] = mapped_column(
+    uuid: Mapped[PyUUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid4)
+    atividade_uuid: Mapped[PyUUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("atividades.uuid", ondelete="CASCADE"), nullable=False
     )
     nome: Mapped[str] = mapped_column(String(100), nullable=False)
@@ -28,8 +28,8 @@ class FuncaoAtividade(Base):
 class CasoTesteAtividade(Base):
     __tablename__ = "casos_teste_atividade"
 
-    uuid: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    funcao_atividade_uuid: Mapped[uuid.UUID] = mapped_column(
+    uuid: Mapped[PyUUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid4)
+    funcao_atividade_uuid: Mapped[PyUUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("funcoes_atividade.uuid", ondelete="CASCADE"), nullable=False
     )
     entradas: Mapped[list[object]] = mapped_column(JSON, nullable=False)

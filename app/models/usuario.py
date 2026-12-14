@@ -1,8 +1,7 @@
-import uuid
 from enum import Enum
+from uuid import UUID as PyUUID, uuid4
 
-from sqlalchemy import Boolean, Enum as SqlEnum
-from sqlalchemy import String, UniqueConstraint
+from sqlalchemy import Boolean, Enum as SqlEnum, String, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -23,10 +22,10 @@ class Usuario(Base):
         UniqueConstraint("matricula", name="uq_usuarios_matricula"),
     )
 
-    uuid: Mapped[uuid.UUID] = mapped_column(
+    uuid: Mapped[PyUUID] = mapped_column(
         UUID(as_uuid=True),
         primary_key=True,
-        default=uuid.uuid4,
+        default=uuid4,
     )
 
     nome: Mapped[str] = mapped_column(String(200), nullable=False)

@@ -1,6 +1,6 @@
-import uuid
 from datetime import datetime
 from decimal import Decimal
+from uuid import UUID as PyUUID, uuid4
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, JSON, Numeric, String, Text
 from sqlalchemy.dialects.postgresql import UUID
@@ -14,11 +14,11 @@ class Tentativa(Base):
 
     __tablename__ = "tentativas"
 
-    uuid: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    funcao_atividade_uuid: Mapped[uuid.UUID] = mapped_column(
+    uuid: Mapped[PyUUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid4)
+    funcao_atividade_uuid: Mapped[PyUUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("funcoes_atividade.uuid", ondelete="RESTRICT"), nullable=False
     )
-    aluno_uuid: Mapped[uuid.UUID] = mapped_column(
+    aluno_uuid: Mapped[PyUUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("usuarios.uuid", ondelete="RESTRICT"), nullable=False
     )
     codigo_fonte: Mapped[str] = mapped_column(Text, nullable=False)
@@ -33,11 +33,11 @@ class Tentativa(Base):
 class ResultadoCasoTentativa(Base):
     __tablename__ = "resultados_casos_tentativa"
 
-    uuid: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    tentativa_uuid: Mapped[uuid.UUID] = mapped_column(
+    uuid: Mapped[PyUUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid4)
+    tentativa_uuid: Mapped[PyUUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("tentativas.uuid", ondelete="CASCADE"), nullable=False
     )
-    caso_teste_atividade_uuid: Mapped[uuid.UUID] = mapped_column(
+    caso_teste_atividade_uuid: Mapped[PyUUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("casos_teste_atividade.uuid", ondelete="RESTRICT"), nullable=False
     )
     aprovado: Mapped[bool] = mapped_column(Boolean, nullable=False)
